@@ -4,6 +4,34 @@
   var TG_CAPTION_LIMIT = 1024;
   var COMPACT_TARGET_LIMIT = 980;
 
+  var PRODUCT_SIZES = [
+    {
+      id: "auto",
+      label: "Otomatis (sesuai kemasan)",
+      prompt: "Pertahankan proporsi ukuran fisik produk yang wajar sesuai jenis kemasannya terhadap tangan dan wajah manusia."
+    },
+    {
+      id: "tiny",
+      label: "Sangat kecil (~5–7 cm, seukuran lipstik / tetes mata)",
+      prompt: "Ukuran fisik SANGAT KECIL (~5–7 cm, seukuran lipstik atau ibu jari), mudah dijepit 2–3 jari."
+    },
+    {
+      id: "small",
+      label: "Kecil — segenggam tangan (~8–12 cm, botol kapsul / serum)",
+      prompt: "Ukuran fisik KECIL (~8–12 cm, seukuran botol 60 kapsul / serum 30–60ml), pas digenggam penuh di dalam satu telapak tangan orang dewasa dengan jari melingkari botol secara wajar."
+    },
+    {
+      id: "medium",
+      label: "Sedang — setinggi gelas (~13–18 cm, botol 150–250ml)",
+      prompt: "Ukuran fisik SEDANG (~13–18 cm, setinggi gelas atau botol 150–250ml), dipegang mantap dengan satu tangan."
+    },
+    {
+      id: "large",
+      label: "Besar (~20–30 cm, botol 500ml–1L / kotak sedang)",
+      prompt: "Ukuran fisik BESAR (~20–30 cm, seukuran botol 500ml–1L atau kotak sedang), dipegang dua tangan atau diletakkan di meja."
+    }
+  ];
+
   var IMG_ROLES = [
     {
       id: "produk_utama",
@@ -336,6 +364,13 @@
     return STYLES[0];
   }
 
+  function getSizeObj(sizeId) {
+    for (var i = 0; i < PRODUCT_SIZES.length; i++) {
+      if (PRODUCT_SIZES[i].id === sizeId) return PRODUCT_SIZES[i];
+    }
+    return PRODUCT_SIZES[0];
+  }
+
   function getActiveAngle(angleValue, creativeSeed) {
     var key = angleValue;
     if (!key || key === "auto" || !HOOK_ANGLES[key]) {
@@ -458,6 +493,7 @@
     var compact = cfg.compact === true;
 
     var st = getStyleObj(styleId);
+    var sizeObj = getSizeObj(f.size || "auto");
     var ang = getActiveAngle(f.angle, creativeSeed);
 
     var name = (f.name || "").trim() || "[nama produk]";
@@ -477,8 +513,15 @@
 
     var words = Math.round(duration * 2.1);
 
-    var hasModelImg = images.some(function (im) { return im && im.role === "model"; });
-    var hasLatarImg = images.some(function (im) { return im && im.role === "latar"; });
+    var modelNums = [];
+    var latarNums = [];
+    images.forEach(function (im, idx) {
+      if (!im) return;
+      if (im.role === "model") modelNums.push(idx + 1);
+      else if (im.role === "latar") latarNums.push(idx + 1);
+    });
+    var hasModelImg = modelNums.length > 0;
+    var hasLatarImg = latarNums.length > 0;
 
     if (compact) {
       return buildCompactPrompt({
@@ -515,6 +558,7 @@
     L.push("- Nama produk: " + name);
     if (pronounce) L.push("- Pelafalan / cara baca produk: " + pronounce + " (WAJIB dilafalkan sesuai cara baca ini saat voice-over/dialog agar tidak salah ucap).");
     L.push("- Kategori: " + category);
+    L.push("- Ukuran & proporsi fisik: " + sizeObj.prompt);
     if (hook) L.push("- Masalah/hook utama: " + hook);
     L.push("- Manfaat utama: " + benefit);
     if (price) L.push("- Harga/promo: " + price);
@@ -534,10 +578,10 @@
     L.push("ARAHAN KREATIF & GAYA: " + st.name.toUpperCase());
     L.push("- Teknik hook (2 detik pertama): " + ang.name + " — " + ang.open);
     L.push("- Setting / latar: " + (hasLatarImg
-      ? "Ikuti ruangan, warna, dan nuansa pencahayaan dari gambar referensi latar yang terlampir."
+      ? "Ikuti ruangan, warna, dan nuansa pencahayaan dari Gambar " + latarNums.join(" & ") + " (gambar referensi latar yang terlampir)."
       : pick(st.scenes, creativeSeed, 0) + "."));
     L.push("- Karakter / talent: " + (hasModelImg
-      ? "Ikuti wajah, penampilan, dan gaya karakter dari gambar referensi model yang terlampir."
+      ? "Ikuti wajah, penampilan, dan gaya karakter dari Gambar " + modelNums.join(" & ") + " (gambar referensi model yang terlampir)."
       : pick(st.actors, creativeSeed, 1) + "."));
     L.push("- Kamera & ritme: " + pick(st.cameras, creativeSeed, 2) + ".");
     L.push("- Aksi utama: " + pick(st.actions, creativeSeed, 3) + ".");
@@ -576,6 +620,7 @@
     L.push("");
     L.push("ATURAN WAJIB (ANTI AI-SLOP)");
     L.push("- Pertahankan bentuk, warna, kemasan, dan tulisan label produk persis seperti gambar referensi produk. Jangan mengubah desain atau menambah teks acak pada kemasan.");
+    L.push("- SKALA & PROPORSI WAJIB REALISTIS: " + sizeObj.prompt + " JANGAN memperbesar ukuran botol/kemasan melebihi skala aslinya di tangan atau di meja; jaga ukuran produk tetap konsisten di setiap adegan dan proporsional terhadap jari, telapak tangan, wajah, serta benda sekitar.");
     L.push("- Satu fokus utama: produk. Latar rapi dan tidak ramai properti tak perlu.");
     L.push("- Gerakan tangan, jari, dan ekspresi wajah natural; anatomi benar, tidak ada objek melayang.");
     L.push("- Maksimal satu transisi sederhana. Tanpa kilau berlebihan, tanpa partikel, tanpa zoom agresif berulang.");
@@ -616,6 +661,7 @@
 
   global.MoneroPromptEngine = {
     TG_CAPTION_LIMIT: TG_CAPTION_LIMIT,
+    PRODUCT_SIZES: PRODUCT_SIZES,
     IMG_ROLES: IMG_ROLES,
     HOOK_ANGLES: HOOK_ANGLES,
     HOOK_KEYS: HOOK_KEYS,

@@ -82,32 +82,36 @@ button{cursor:pointer}
 .hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 13px}
 .field-hint{color:var(--muted);font-size:12px;line-height:1.4;font-weight:500}
 
-/* ---------- upload ---------- */
-.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:18px 14px;text-align:center;background:var(--surface2);transition:border-color .15s,background .15s}
-.drop.over{border-color:var(--teal);background:var(--teal-soft)}
-.drop svg{color:var(--teal)}
-.drop .drop-title{display:block;margin:6px 0 2px;font-weight:700;font-size:14.5px}
-.drop small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}
-.file-input{display:block;width:100%;max-width:460px;margin:12px auto 2px;padding:10px;
-  border:1.5px solid var(--line);border-radius:12px;background:var(--surface);
-  color:var(--ink);font-size:14px;cursor:pointer;pointer-events:auto;min-height:48px}
-.file-input::file-selector-button{background:var(--teal);color:#fff;border:0;border-radius:9px;
-  padding:9px 15px;margin-right:12px;font:inherit;font-weight:700;cursor:pointer}
+/* ---------- 3 separate upload slots ---------- */
+.upload-slots{display:flex;flex-direction:column;gap:10px}
+.slot{border:1.5px dashed var(--line);border-radius:14px;padding:12px 13px;background:var(--surface2);transition:border-color .15s,background .15s}
+.slot.slot-primary{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));background:color-mix(in srgb,var(--teal-soft) 45%,var(--surface2))}
+.slot.over{border-color:var(--teal);background:var(--teal-soft)}
+.slot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.slot-title{display:flex;flex-direction:column;gap:2px}
+.slot-title b{font-size:13.5px;display:flex;align-items:center;gap:7px}
+.slot-title small{color:var(--muted);font-size:12px;line-height:1.4}
+.slot-tag{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--teal-soft);color:var(--teal);white-space:nowrap}
+.slot-tag.opt{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.file-input{display:block;width:100%;padding:8px 10px;
+  border:1.5px solid var(--line);border-radius:11px;background:var(--surface);
+  color:var(--ink);font-size:13.5px;cursor:pointer;pointer-events:auto;min-height:46px}
+.file-input::file-selector-button{background:var(--teal);color:#fff;border:0;border-radius:8px;
+  padding:8px 13px;margin-right:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .file-input::file-selector-button:hover{background:var(--teal-dark)}
 @media(prefers-color-scheme:dark){.file-input::file-selector-button{color:#06231c}}
-.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:12px}
-.previews:empty{margin-top:0}
-.thumb{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface2);display:flex;flex-direction:column}
+.previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.previews:empty{display:none}
+.thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
 .thumb-pic{position:relative;aspect-ratio:4/5;background:var(--surface2);overflow:hidden}
 .thumb-pic img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb-num{position:absolute;left:6px;top:6px;background:rgba(8,30,25,.8);color:#fff;font-size:11px;
-  font-weight:800;padding:3px 7px;border-radius:99px}
-.thumb-del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;
-  background:rgba(8,30,25,.82);color:#fff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.thumb-num{position:absolute;left:5px;top:5px;background:rgba(8,30,25,.82);color:#fff;font-size:10.5px;
+  font-weight:800;padding:2px 6px;border-radius:99px}
+.thumb-del{position:absolute;top:5px;right:5px;width:32px;height:32px;border-radius:50%;border:0;
+  background:rgba(8,30,25,.82);color:#fff;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
 .thumb-del:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.thumb-role{width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);color:var(--ink);
-  font-size:12px;font-weight:700;padding:8px;min-height:44px;outline:none}
-.thumb-role:focus,.thumb-role:focus-visible{background:var(--teal-soft);outline:2px solid var(--teal);outline-offset:-2px}
+.thumb-cap{padding:4px 6px;font-size:10.5px;font-weight:700;color:var(--muted);text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid var(--line)}
 .imgmeta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted);gap:8px;flex-wrap:wrap}
 .imgmeta[hidden]{display:none}
 .imgmeta button{background:none;border:0;color:var(--danger);font-weight:700;padding:8px 4px;min-height:44px}
@@ -219,16 +223,14 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
 .btn-tg-sec:hover{border-color:var(--tg);color:var(--tg)}
 
 .prompt-section{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
-.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .prompt-head h3{font-size:14.5px;margin:0;font-weight:800}
 .badge{font-size:11.5px;font-weight:800;background:var(--amber-soft);color:var(--amber);
   border:1px solid var(--amber);padding:3px 9px;border-radius:99px;white-space:nowrap}
-.mode-seg{margin:10px 0 10px}
-#prompt{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.6;min-height:210px;background:var(--surface2)}
-@media(max-width:960px){#prompt{min-height:185px}}
+#prompt{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.6;min-height:230px;background:var(--surface2)}
+@media(max-width:960px){#prompt{min-height:200px}}
 .pmeta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin:8px 2px 0;flex-wrap:wrap}
 .pmeta .cap-ok{color:var(--teal);font-weight:700}
-.pmeta .cap-warn{color:var(--amber);font-weight:700}
 .pmeta .edited{color:var(--amber);font-weight:700;display:none}
 
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
@@ -292,27 +294,59 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
 
   <div class="grid">
     <div>
-      <!-- 1. Foto referensi -->
+      <!-- 1. Foto referensi (3 slot terpisah: Produk, Model, Latar) -->
       <section class="card">
         <h2><span class="num">1</span> Foto referensi</h2>
-        <p class="hint">Pilih foto produk, model, atau latar (boleh lebih dari satu). Semua gambar otomatis ikut dikirim ke Telegram.</p>
-        <div class="drop" id="drop">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
-          <span class="drop-title">Pilih gambar referensi</span>
-          <small>Klik tombol di bawah atau tarik gambar ke sini (JPG, PNG, WebP).</small>
-          <input type="file" class="file-input" id="fileInput" accept="image/*" multiple aria-label="Pilih gambar referensi">
+        <p class="hint">Masukkan foto sesuai kotaknya agar bot tahu mana produk, model, dan latar. Semua foto otomatis dikirim berurutan ke Telegram.</p>
+
+        <div class="upload-slots">
+          <!-- Slot 1: Produk -->
+          <div class="slot slot-primary" id="dropProduct">
+            <div class="slot-head">
+              <div class="slot-title">
+                <b>Foto Produk <span class="slot-tag">Utama</span></b>
+                <small>Foto depan produk (wajib bila ada). Boleh tambah sudut belakang/isi kemasan.</small>
+              </div>
+            </div>
+            <input type="file" class="file-input" id="fileProduct" accept="image/*" multiple aria-label="Pilih foto produk">
+            <div class="previews" id="prevProduct"></div>
+          </div>
+
+          <!-- Slot 2: Model / Talent -->
+          <div class="slot" id="dropModel">
+            <div class="slot-head">
+              <div class="slot-title">
+                <b>Foto Model / Talent <span class="slot-tag opt">Opsional</span></b>
+                <small>Kosongkan kalau ingin AI yang membuat wajah/talent sesuai gaya video.</small>
+              </div>
+            </div>
+            <input type="file" class="file-input" id="fileModel" accept="image/*" multiple aria-label="Pilih foto model atau talent">
+            <div class="previews" id="prevModel"></div>
+          </div>
+
+          <!-- Slot 3: Latar / Setting -->
+          <div class="slot" id="dropBg">
+            <div class="slot-head">
+              <div class="slot-title">
+                <b>Foto Latar / Setting <span class="slot-tag opt">Opsional</span></b>
+                <small>Contoh: foto dapur, kamar kos, atau meja estetik tempat produk direkam.</small>
+              </div>
+            </div>
+            <input type="file" class="file-input" id="fileBg" accept="image/*" multiple aria-label="Pilih foto latar atau setting">
+            <div class="previews" id="prevBg"></div>
+          </div>
         </div>
-        <div class="previews" id="previews"></div>
+
         <div class="imgmeta" id="imgMeta" hidden>
           <span id="imgCount"></span>
           <button type="button" id="clearImgs">Hapus semua gambar</button>
         </div>
       </section>
 
-      <!-- 2. Info produk (3 kolom utama + detail opsional) -->
+      <!-- 2. Info produk -->
       <section class="card">
         <h2><span class="num">2</span> Info produk</h2>
-        <p class="hint">Cukup isi yang wajib dulu. Sisanya opsional.</p>
+        <p class="hint">Cukup isi yang penting. Ukuran fisik membantu menjaga proporsi botol/kemasan di video.</p>
         <div class="fields">
           <div class="field">
             <label for="fName">Nama produk *</label>
@@ -323,6 +357,11 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
             <label for="fPronounce">Cara baca / pelafalan <span class="opt">(opsional)</span></label>
             <input type="text" id="fPronounce" placeholder='cth: BV Flow dibaca "bi-vi flou"' autocomplete="off">
             <span class="field-hint">Biar suara AI tidak salah baca merek.</span>
+          </div>
+          <div class="field full">
+            <label for="fSize">Ukuran fisik produk</label>
+            <select id="fSize"></select>
+            <span class="field-hint">Biar ukuran botol/produk di video tetap proporsional, tidak membesar.</span>
           </div>
           <div class="field full">
             <label for="fBenefit">Manfaat utama *</label>
@@ -460,7 +499,7 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
             </div>
             <span class="badge" id="ideaBadge">9:16 · UGC</span>
           </div>
-          <p class="tg-sub">Ketik <strong>@username_bot</strong> sekali saja — nanti otomatis diingat di sini. Semua gambar + prompt ikut terkirim lewat tombol utama.</p>
+          <p class="tg-sub">Semua foto (produk, model, latar) dikirim ke Telegram &amp; prompt lengkap otomatis tersalin — tinggal Paste di chat bot tujuan.</p>
           <div class="tg-input-row">
             <input type="text" id="tgBotInput" placeholder="cth: @nama_bot_telegram (opsional)" autocomplete="off" autocapitalize="none" spellcheck="false">
           </div>
@@ -479,10 +518,6 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
         <div class="prompt-section">
           <div class="prompt-head">
             <h3>Pratinjau &amp; edit prompt</h3>
-          </div>
-          <div class="seg mode-seg" id="promptModeSeg" role="radiogroup" aria-label="Mode panjang prompt">
-            <label><input type="radio" name="promptMode" value="compact" checked><span>Ringkas Telegram (≤1024)</span></label>
-            <label><input type="radio" name="promptMode" value="full"><span>Detail Lengkap</span></label>
           </div>
           <textarea id="prompt" aria-label="Prompt hasil, bisa diedit" spellcheck="false"></textarea>
           <div class="pmeta">
@@ -528,19 +563,48 @@ var LS_KEY="monero-prompt-studio-settings-v1";
 var PE=window.MoneroPromptEngine;
 var TG=window.MoneroTelegram;
 
-var IMG_ROLES=PE.IMG_ROLES;
 var STYLES=PE.STYLES;
 var DURATIONS=PE.DURATIONS;
+var PRODUCT_SIZES=PE.PRODUCT_SIZES||[
+  {id:"auto",label:"Otomatis (sesuai kemasan)",prompt:"Pertahankan proporsi ukuran fisik produk yang wajar."},
+  {id:"tiny",label:"Sangat kecil (~5–7 cm)",prompt:"Ukuran fisik sangat kecil (~5–7 cm)."},
+  {id:"small",label:"Kecil — segenggam tangan (~8–12 cm)",prompt:"Ukuran fisik kecil (~8–12 cm)."},
+  {id:"medium",label:"Sedang — setinggi gelas (~13–18 cm)",prompt:"Ukuran fisik sedang (~13–18 cm)."},
+  {id:"large",label:"Besar (~20–30 cm)",prompt:"Ukuran fisik besar (~20–30 cm)."}
+];
 
 /* ---------- state ---------- */
-var images=[];           // {file, url, role}
+var productImgs=[];      // {file, url}
+var modelImgs=[];        // {file, url}
+var bgImgs=[];           // {file, url}
 var edited=false;
 var styleId=STYLES[0]?STYLES[0].id:"kos";
 var duration=DURATIONS.indexOf(20)>-1?20:DURATIONS[0];
-var variants=1, creativeSeed=0, promptMode="compact";
+var variants=1, creativeSeed=0;
 var savedBots=[];        // ["@bot1", "@bot2"]
 
+function getAllImages(){
+  var all=[];
+  productImgs.forEach(function(im,i){
+    all.push({file:im.file,url:im.url,role:i===0?"produk_utama":"produk_lain"});
+  });
+  modelImgs.forEach(function(im){
+    all.push({file:im.file,url:im.url,role:"model"});
+  });
+  bgImgs.forEach(function(im){
+    all.push({file:im.file,url:im.url,role:"latar"});
+  });
+  return all;
+}
+
 /* ---------- init controls ---------- */
+var sizeSel=$("fSize");
+PRODUCT_SIZES.forEach(function(sz){
+  var opt=document.createElement("option");
+  opt.value=sz.id; opt.textContent=sz.label;
+  sizeSel.appendChild(opt);
+});
+
 var styleWrap=$("styles");
 STYLES.forEach(function(s){
   var lab=document.createElement("label"); lab.className="style";
@@ -565,6 +629,7 @@ function val(id){return $(id).value.trim()}
 function form(){
   return {
     name:val("fName"), pronounce:val("fPronounce"),
+    size:$("fSize").value||"auto",
     category:$("fCategory").value, hook:val("fHook"),
     benefit:val("fBenefit"), price:val("fPrice"), cta:val("fCta"),
     audience:$("fAudience").value, lang:$("fLang").value,
@@ -574,14 +639,15 @@ function form(){
   };
 }
 function getPromptState(){
+  var all=getAllImages();
   return {
     form:form(),
     styleId:styleId,
     duration:duration,
     variants:variants,
     creativeSeed:creativeSeed,
-    compact:promptMode==="compact",
-    images:images.map(function(im){return {role:im.role}})
+    compact:false,
+    images:all.map(function(im){return {role:im.role}})
   };
 }
 
@@ -595,15 +661,9 @@ function refresh(force){
 }
 function updateMeta(){
   var len=promptEl.value.length;
-  var limit=PE.TG_CAPTION_LIMIT||1024;
   var cc=$("charCount");
-  if(len<=limit){
-    cc.textContent=len+" / "+limit+" kar · Aman untuk caption Telegram";
-    cc.className="cap-ok";
-  }else{
-    cc.textContent=len+" kar · Lewat batas caption (otomatis tersalin ke clipboard)";
-    cc.className="cap-warn";
-  }
+  cc.textContent=len+" karakter · Prompt detail lengkap (otomatis tersalin saat kirim)";
+  cc.className="cap-ok";
   $("editedTag").style.display=edited?"inline":"none";
   var f=form();
   var ang=PE.getActiveAngle(f.angle,creativeSeed);
@@ -613,10 +673,11 @@ function updateMeta(){
   $("tgBtnLabel").textContent=bot?"Kirim gambar + prompt ke "+bot:"Kirim gambar + prompt ke Telegram";
   $("btnTgOpen").textContent=bot?"Buka room "+bot+" langsung (salin prompt)":"Buka Telegram langsung (salin prompt)";
 
+  var totalImgs=productImgs.length+modelImgs.length+bgImgs.length;
   $("barTitle").textContent=f.name||"Monero Prompt Studio";
   var st=STYLES.filter(function(s){return s.id===styleId})[0];
   $("barSub").textContent=(st?st.name:"")+" · "+duration+" dtk"+
-    (images.length?" · "+images.length+" gambar":" · belum ada gambar")+
+    (totalImgs?" · "+totalImgs+" gambar":" · belum ada gambar")+
     (bot?" · "+bot:"");
 }
 promptEl.addEventListener("input",function(){edited=true;updateMeta()});
@@ -691,10 +752,10 @@ function save(){
     try{
       var f=form();
       localStorage.setItem(LS_KEY,JSON.stringify({
-        name:f.name,pronounce:f.pronounce,category:f.category,hook:f.hook,benefit:f.benefit,price:f.price,
+        name:f.name,pronounce:f.pronounce,size:f.size,category:f.category,hook:f.hook,benefit:f.benefit,price:f.price,
         cta:f.cta,audience:f.audience,lang:f.lang,angle:f.angle,
         dialog:f.dialog,overlay:f.overlay,caption:f.caption,cover:f.cover,claim:f.claim,
-        style:styleId,duration:duration,variants:variants,seed:creativeSeed,promptMode:promptMode
+        style:styleId,duration:duration,variants:variants,seed:creativeSeed
       }));
     }catch(e){}
   },250);
@@ -704,6 +765,9 @@ function restore(){
     var raw=localStorage.getItem(LS_KEY); if(!raw) return;
     var s=JSON.parse(raw);
     $("fName").value=s.name||""; $("fPronounce").value=s.pronounce||"";
+    if(s.size && PRODUCT_SIZES.some(function(x){return x.id===s.size})){
+      $("fSize").value=s.size;
+    }
     $("fHook").value=s.hook||"";
     $("fBenefit").value=s.benefit||""; $("fPrice").value=s.price||"";
     $("fCta").value=s.cta||"";
@@ -730,11 +794,6 @@ function restore(){
       var varEl=document.querySelector('input[name="var"][value="'+variants+'"]');
       if(varEl) varEl.checked=true;
     }
-    if(s.promptMode==="compact"||s.promptMode==="full"){
-      promptMode=s.promptMode;
-      var pmEl=document.querySelector('input[name="promptMode"][value="'+promptMode+'"]');
-      if(pmEl) pmEl.checked=true;
-    }
   }catch(e){}
 }
 
@@ -743,18 +802,15 @@ function onChange(){
   var styleChecked=document.querySelector('input[name="style"]:checked');
   var durChecked=document.querySelector('input[name="dur"]:checked');
   var varChecked=document.querySelector('input[name="var"]:checked');
-  var pmChecked=document.querySelector('input[name="promptMode"]:checked');
-  var modeChanged=false;
   if(styleChecked) styleId=styleChecked.value;
   if(durChecked) duration=parseInt(durChecked.value,10);
   if(varChecked) variants=parseInt(varChecked.value,10);
-  if(pmChecked && pmChecked.value!==promptMode){promptMode=pmChecked.value;modeChanged=true}
   $("claimWarn").classList.toggle("show",$("tClaim").checked);
   clearErr();
-  refresh(modeChanged); save();
+  refresh(false); save();
 }
 document.querySelectorAll("input,select,textarea").forEach(function(el){
-  if(el.id==="prompt"||el.id==="fileInput"||el.id==="tgBotInput") return;
+  if(el.id==="prompt"||el.id==="tgBotInput"||el.type==="file") return;
   el.addEventListener("input",onChange);
   el.addEventListener("change",onChange);
 });
@@ -779,63 +835,72 @@ function validate(){
   return ok;
 }
 
-/* ---------- gambar (produk, model, latar) ---------- */
-var drop=$("drop"), fileInput=$("fileInput");
-fileInput.addEventListener("change",function(){addFiles(fileInput.files);fileInput.value=""});
-["dragenter","dragover"].forEach(function(ev){
-  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")});
-});
-["dragleave","drop"].forEach(function(ev){
-  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")});
-});
-drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files)});
-function addFiles(list){
+/* ---------- 3 slot gambar terpisah (Produk, Model, Latar) ---------- */
+function bindSlot(dropId,inputId,targetArr){
+  var drop=$(dropId), input=$(inputId);
+  input.addEventListener("change",function(){
+    addFilesTo(targetArr,input.files);
+    input.value="";
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")});
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")});
+  });
+  drop.addEventListener("drop",function(e){addFilesTo(targetArr,e.dataTransfer.files)});
+}
+function addFilesTo(targetArr,list){
   var added=0;
   Array.prototype.forEach.call(list,function(file){
     if(file.type.indexOf("image/")!==0) return;
-    var defaultRole=images.length===0?"produk_utama":"produk_lain";
-    images.push({file:file,url:URL.createObjectURL(file),role:defaultRole});
+    targetArr.push({file:file,url:URL.createObjectURL(file)});
     added++;
   });
-  if(added) renderImgs();
+  if(added) renderAllSlots();
   else if(list.length) toast("File itu bukan gambar. Pilih JPG, PNG, atau WebP ya.");
 }
-function renderImgs(){
-  var wrap=$("previews"); wrap.innerHTML="";
-  images.forEach(function(im,i){
+function renderSlot(wrapId,arr,startNum,labelFn){
+  var wrap=$(wrapId); wrap.innerHTML="";
+  arr.forEach(function(im,i){
+    var numIdx=startNum+i;
     var d=document.createElement("div"); d.className="thumb";
     var pic=document.createElement("div"); pic.className="thumb-pic";
-    var img=document.createElement("img"); img.src=im.url; img.alt="Gambar "+(i+1);
-    var num=document.createElement("span"); num.className="thumb-num"; num.textContent="#"+(i+1);
+    var img=document.createElement("img"); img.src=im.url; img.alt="Gambar "+numIdx;
+    var num=document.createElement("span"); num.className="thumb-num"; num.textContent="#"+numIdx;
     var btn=document.createElement("button"); btn.type="button"; btn.className="thumb-del";
-    btn.setAttribute("aria-label","Hapus gambar "+(i+1)); btn.textContent="×";
+    btn.setAttribute("aria-label","Hapus gambar "+numIdx); btn.textContent="×";
     btn.addEventListener("click",function(){
-      URL.revokeObjectURL(images[i].url); images.splice(i,1); renderImgs();
+      URL.revokeObjectURL(arr[i].url);
+      arr.splice(i,1);
+      renderAllSlots();
     });
     pic.appendChild(img); pic.appendChild(num); pic.appendChild(btn);
-
-    var sel=document.createElement("select"); sel.className="thumb-role";
-    sel.setAttribute("aria-label","Peran gambar "+(i+1));
-    IMG_ROLES.forEach(function(r){
-      var opt=document.createElement("option");
-      opt.value=r.id; opt.textContent=r.label;
-      if(im.role===r.id) opt.selected=true;
-      sel.appendChild(opt);
-    });
-    sel.addEventListener("change",function(){
-      images[i].role=sel.value;
-      refresh(false);
-    });
-
-    d.appendChild(pic); d.appendChild(sel); wrap.appendChild(d);
+    var cap=document.createElement("div"); cap.className="thumb-cap";
+    cap.textContent=labelFn(i);
+    d.appendChild(pic); d.appendChild(cap); wrap.appendChild(d);
   });
-  $("imgMeta").hidden=images.length===0;
-  $("imgCount").textContent=images.length?images.length+" gambar siap ikut dikirim ke Telegram":"";
+}
+function renderAllSlots(){
+  var pStart=1;
+  var mStart=pStart+productImgs.length;
+  var bStart=mStart+modelImgs.length;
+  renderSlot("prevProduct",productImgs,pStart,function(i){return i===0?"Produk utama":"Produk lain"});
+  renderSlot("prevModel",modelImgs,mStart,function(){return "Model / talent"});
+  renderSlot("prevBg",bgImgs,bStart,function(){return "Latar / setting"});
+
+  var total=productImgs.length+modelImgs.length+bgImgs.length;
+  $("imgMeta").hidden=total===0;
+  $("imgCount").textContent=total?total+" gambar siap dikirim berurutan ke Telegram":"";
   refresh(false);
 }
+bindSlot("dropProduct","fileProduct",productImgs);
+bindSlot("dropModel","fileModel",modelImgs);
+bindSlot("dropBg","fileBg",bgImgs);
 $("clearImgs").addEventListener("click",function(){
-  images.forEach(function(im){URL.revokeObjectURL(im.url)});
-  images=[]; renderImgs();
+  productImgs.concat(modelImgs,bgImgs).forEach(function(im){URL.revokeObjectURL(im.url)});
+  productImgs=[]; modelImgs=[]; bgImgs=[];
+  renderAllSlots();
 });
 
 /* ---------- toast ---------- */
@@ -843,7 +908,7 @@ var toastTimer=null;
 function toast(msg){
   var t=$("toast"); t.textContent=msg; t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(function(){t.classList.remove("show")},4600);
+  toastTimer=setTimeout(function(){t.classList.remove("show")},4800);
 }
 
 /* ---------- copy & share (via MoneroTelegram) ---------- */
@@ -855,10 +920,11 @@ function copyPrompt(silent){
 function handleShareToTelegram(){
   if(!validate()) return;
   var bot=saveBotAndRefresh($("tgBotInput").value);
+  var allFiles=getAllImages().map(function(im){return im.file});
   TG.shareToTelegram({
     bot:bot,
     text:promptEl.value,
-    files:images.map(function(im){return im.file}),
+    files:allFiles,
     onToast:toast,
     fallbackEl:promptEl
   });
@@ -866,19 +932,21 @@ function handleShareToTelegram(){
 function handleOpenTelegramRoom(){
   if(!validate()) return;
   var bot=saveBotAndRefresh($("tgBotInput").value);
+  var allFiles=getAllImages();
   TG.openTelegramRoom({
     bot:bot,
     text:promptEl.value,
-    hasImages:images.length>0,
+    hasImages:allFiles.length>0,
     onToast:toast,
     fallbackEl:promptEl
   });
 }
 function handleShareToOther(){
   if(!validate()) return;
+  var allFiles=getAllImages().map(function(im){return im.file});
   TG.shareToOther({
     text:promptEl.value,
-    files:images.map(function(im){return im.file}),
+    files:allFiles,
     onToast:toast,
     fallbackEl:promptEl
   });
@@ -919,24 +987,24 @@ $("btnReset").addEventListener("click",function(){
   clearTimeout(resetTimer); resetArmed=false;
   btn.textContent="Reset form"; btn.classList.remove("confirm");
   ["fName","fPronounce","fHook","fBenefit","fPrice","fCta"].forEach(function(id){$(id).value=""});
+  $("fSize").value="auto";
   $("fCategory").selectedIndex=0; $("fAudience").selectedIndex=0; $("fLang").selectedIndex=0;
   $("fAngle").selectedIndex=0;
   $("tDialog").checked=true; $("tOverlay").checked=true; $("tCaption").checked=true;
   $("tCover").checked=false; $("tClaim").checked=false;
   styleId=STYLES[0]?STYLES[0].id:"kos";
   duration=DURATIONS.indexOf(20)>-1?20:DURATIONS[0];
-  variants=1; creativeSeed=0; promptMode="compact";
+  variants=1; creativeSeed=0;
   var styleEl=document.querySelector('input[name="style"][value="'+styleId+'"]');
   if(styleEl) styleEl.checked=true;
   var durEl=document.querySelector('input[name="dur"][value="'+duration+'"]');
   if(durEl) durEl.checked=true;
   var varEl=document.querySelector('input[name="var"][value="1"]');
   if(varEl) varEl.checked=true;
-  var pmEl=document.querySelector('input[name="promptMode"][value="compact"]');
-  if(pmEl) pmEl.checked=true;
-  images.forEach(function(im){URL.revokeObjectURL(im.url)}); images=[];
+  productImgs.concat(modelImgs,bgImgs).forEach(function(im){URL.revokeObjectURL(im.url)});
+  productImgs=[]; modelImgs=[]; bgImgs=[];
   try{localStorage.removeItem(LS_KEY)}catch(e){}
-  edited=false; clearErr(); renderImgs(); onChange();
+  edited=false; clearErr(); renderAllSlots(); onChange();
   window.scrollTo({top:0,behavior:"smooth"});
   toast("Form direset (daftar bot Telegram tetap tersimpan).");
 });

@@ -3,7 +3,6 @@
 
   var LS_BOTS = "monero-prompt-studio-tgbots-v1";
   var MAX_BOTS = 8;
-  var TG_CAPTION_LIMIT = 1024;
 
   function notify(onToast, msg) {
     if (typeof onToast === "function" && msg) {
@@ -233,14 +232,12 @@
     }
 
     var targetNote = bot
-      ? "Pilih Telegram → " + bot + " → tekan Kirim."
-      : "Pilih Telegram → pilih bot tujuanmu → tekan Kirim.";
-    var isTooLong = text.length > TG_CAPTION_LIMIT;
-    var backupNote = isTooLong
-      ? " Prompt melewati batas caption Telegram (" +
-        TG_CAPTION_LIMIT +
-        " kar), jadi sudah disalin otomatis ke clipboard — tinggal Tempel di chat."
-      : " Prompt ikut dikirim & sudah disalin ke clipboard sebagai cadangan kalau caption kosong.";
+      ? "Di Telegram, pilih " + bot + " → tekan Kirim."
+      : "Di Telegram, pilih bot tujuanmu → tekan Kirim.";
+    var shareDoneToast =
+      "Gambar dikirim ke Telegram! Prompt lengkap sudah otomatis tersalin — " +
+      "kalau caption kosong, tinggal Tempel (Paste) di chat yang sama lalu Kirim. " +
+      targetNote;
 
     if (canShareFiles(files)) {
       // Fire-and-forget clipboard backup synchronously BEFORE navigator.share
@@ -259,7 +256,7 @@
         })
         .then(
           function () {
-            notify(onToast, "Siap! " + targetNote + backupNote);
+            notify(onToast, shareDoneToast);
           },
           function (err) {
             if (isAbortError(err)) return;
@@ -274,14 +271,11 @@
                   function () {
                     notify(
                       onToast,
-                      (isTooLong
-                        ? "Prompt melewati batas caption Telegram (" + TG_CAPTION_LIMIT + " kar) & sudah tersalin otomatis. "
-                        : "Prompt tersalin otomatis. ") +
-                        "Setelah " +
+                      "Prompt lengkap sudah otomatis tersalin! Setelah " +
                         files.length +
                         " gambar masuk ke Telegram" +
                         (bot ? " (" + bot + ")" : "") +
-                        ", tempel promptnya lalu Kirim."
+                        ", tinggal Tempel (Paste) di chat yang sama lalu Kirim."
                     );
                   },
                   function (err2) {

@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "monero-prompt-studio-v4";
+var CACHE_NAME = "monero-prompt-studio-v5";
 var CORE_ASSETS = [
   "./",
   "./index.html",
