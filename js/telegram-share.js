@@ -164,8 +164,18 @@
     return !!(err && err.name === "AbortError");
   }
 
+  function fireClipboardBackup(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        navigator.clipboard.writeText(text).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
   /**
-   * Copy prompt to clipboard and open the Telegram bot room (or generic Telegram share URL).
+   * Open the Telegram bot room (or generic Telegram share URL) synchronously
+   * in the click tick to avoid Android/Samsung popup blockers, with fire-and-forget
+   * clipboard copy.
    */
   function openTelegramRoom(opts) {
     opts = opts || {};
@@ -176,42 +186,50 @@
     var onToast = opts.onToast;
     var fallbackEl = opts.fallbackEl;
 
-    return copyText(text, fallbackEl).then(function (copied) {
-      var url;
-      if (clean) {
-        url = "https://t.me/" + encodeURIComponent(clean);
-        if (hasImages) {
-          notify(
-            onToast,
-            copied
-              ? "Prompt sudah tersalin! Di room " + bot + ", lampirkan gambar lalu Tempel & Kirim."
-              : "Membuka room " + bot + ". Salin prompt secara manual, lampirkan gambar, lalu Kirim."
-          );
-        } else {
-          notify(
-            onToast,
-            copied
-              ? "Membuka room " + bot + ". Prompt sudah tersalin — tinggal Tempel & Kirim."
-              : "Membuka room " + bot + ". Tempel promptnya di chat lalu Kirim."
-          );
-        }
-      } else {
-        url = "https://t.me/share/url?url=&text=" + encodeURIComponent(text);
-        notify(
-          onToast,
-          hasImages
-            ? "Browser ini belum mendukung kirim file langsung. Prompt sudah tersalin — pilih bot Telegram, lampirkan gambar, lalu Kirim."
-            : "Membuka Telegram. Pilih bot tujuanmu, lalu tekan Kirim."
-        );
-      }
-      window.open(url, "_blank", "noopener");
-      return copied;
-    });
+    var url = clean
+      ? "https://t.me/" + encodeURIComponent(clean)
+      : "https://t.me/share/url?url=&text=" + encodeURIComponent(text);
+
+    // Open Telegram synchronously BEFORE any async clipboard promise so Android
+    // browsers (Chrome / Samsung Internet) do not popup-block window.open.
+    var win = null;
+    try {
+      win = window.open(url, "_blank", "noopener");
+    } catch (e) {
+      win = null;
+    }
+    if (!win && window.location) {
+      window.location.href = url;
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      fireClipboardBackup(text);
+    } else {
+      execCommandCopy(text, fallbackEl);
+    }
+
+    if (clean) {
+      notify(
+        onToast,
+        hasImages
+          ? "Membuka room " + bot + ". Prompt sudah otomatis tersalin — lampirkan gambar lalu Tempel & Kirim."
+          : "Membuka room " + bot + ". Prompt sudah otomatis tersalin — tinggal Tempel & Kirim."
+      );
+    } else {
+      notify(
+        onToast,
+        hasImages
+          ? "Membuka Telegram. Prompt sudah otomatis tersalin — pilih bot tujuan, lampirkan gambar, lalu Kirim."
+          : "Membuka Telegram. Pilih bot tujuanmu, lalu tekan Kirim."
+      );
+    }
+
+    return Promise.resolve(true);
   }
 
   /**
-   * Share all attached reference images + prompt text to Telegram via Web Share API,
-   * with graceful fallbacks when OS rejects files+text or browser lacks file sharing.
+   * Force Android/mobile native Share Sheet (App Chooser) FIRST in the click tick
+   * so user-gesture activation is never consumed by clipboard APIs.
    */
   function shareToTelegram(opts) {
     opts = opts || {};
@@ -221,16 +239,6 @@
     var onToast = opts.onToast;
     var fallbackEl = opts.fallbackEl;
 
-    if (!files.length) {
-      return openTelegramRoom({
-        bot: bot,
-        text: text,
-        hasImages: false,
-        onToast: onToast,
-        fallbackEl: fallbackEl
-      });
-    }
-
     var targetNote = bot
       ? "Di Telegram, pilih " + bot + " → tekan Kirim."
       : "Di Telegram, pilih bot tujuanmu → tekan Kirim.";
@@ -239,67 +247,97 @@
       "kalau caption kosong, tinggal Tempel (Paste) di chat yang sama lalu Kirim. " +
       targetNote;
 
-    if (canShareFiles(files)) {
-      // Fire-and-forget clipboard backup synchronously BEFORE navigator.share
-      // so mobile browsers (e.g. Android Samsung/Chrome) preserve the user gesture.
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        try {
-          navigator.clipboard.writeText(text).catch(function () {});
-        } catch (e) {}
-      }
+    if (files.length > 0 && canShareFiles(files)) {
+      // Call navigator.share FIRST synchronously to preserve Android user gesture.
+      var sharePromise = navigator.share({
+        files: files,
+        text: text,
+        title: "Monero Prompt Studio"
+      });
+      fireClipboardBackup(text);
 
-      return navigator
-        .share({
-          files: files,
-          text: text,
-          title: "Prompt Monero Studio"
-        })
-        .then(
-          function () {
-            notify(onToast, shareDoneToast);
-          },
-          function (err) {
-            if (isAbortError(err)) return;
-            // Fallback 1: OS rejects files + text together -> copy prompt first, then share files only
-            return copyText(text, fallbackEl).then(function () {
-              return navigator
-                .share({
-                  files: files,
-                  title: "Gambar referensi Monero Studio"
-                })
-                .then(
-                  function () {
-                    notify(
-                      onToast,
-                      "Prompt lengkap sudah otomatis tersalin! Setelah " +
-                        files.length +
-                        " gambar masuk ke Telegram" +
-                        (bot ? " (" + bot + ")" : "") +
-                        ", tinggal Tempel (Paste) di chat yang sama lalu Kirim."
-                    );
-                  },
-                  function (err2) {
-                    if (isAbortError(err2)) return;
-                    // Fallback 2: open Telegram room directly with prompt copied
-                    return openTelegramRoom({
-                      bot: bot,
-                      text: text,
-                      hasImages: true,
-                      onToast: onToast,
-                      fallbackEl: fallbackEl
-                    });
-                  }
+      return sharePromise.then(
+        function () {
+          notify(onToast, shareDoneToast);
+        },
+        function (err) {
+          if (isAbortError(err)) return;
+          // Fallback 1: OS rejects files + text together -> share files only
+          return navigator
+            .share({
+              files: files,
+              title: "Monero Prompt Studio"
+            })
+            .then(
+              function () {
+                notify(
+                  onToast,
+                  "Prompt lengkap sudah otomatis tersalin! Setelah " +
+                    files.length +
+                    " gambar masuk ke Telegram" +
+                    (bot ? " (" + bot + ")" : "") +
+                    ", tinggal Tempel (Paste) di chat yang sama lalu Kirim."
                 );
-            });
-          }
-        );
+              },
+              function (err2) {
+                if (isAbortError(err2)) return;
+                // Fallback 2: open Telegram room directly with prompt copied
+                return openTelegramRoom({
+                  bot: bot,
+                  text: text,
+                  hasImages: true,
+                  onToast: onToast,
+                  fallbackEl: fallbackEl
+                });
+              }
+            );
+        }
+      );
     }
 
-    // Fallback 2: Desktop / browser does not support Web Share with files
+    if (navigator.share) {
+      // Even when files are empty OR browser reports canShare({files}) === false
+      // (e.g. Samsung Internet), still force the native App Chooser FIRST.
+      var textSharePromise = navigator.share({
+        text: text,
+        title: "Monero Prompt Studio"
+      });
+      fireClipboardBackup(text);
+
+      return textSharePromise.then(
+        function () {
+          if (files.length > 0) {
+            notify(
+              onToast,
+              "Browser ini hanya mendukung bagikan teks. Prompt sudah dikirim & tersalin — " +
+                "silakan lampirkan foto secara manual di Telegram (atau buka lewat Google Chrome). " +
+                targetNote
+            );
+          } else {
+            notify(
+              onToast,
+              "Prompt siap dikirim ke Telegram (juga otomatis tersalin ke clipboard). " + targetNote
+            );
+          }
+        },
+        function (err) {
+          if (isAbortError(err)) return;
+          return openTelegramRoom({
+            bot: bot,
+            text: text,
+            hasImages: files.length > 0,
+            onToast: onToast,
+            fallbackEl: fallbackEl
+          });
+        }
+      );
+    }
+
+    // Desktop PC: navigator.share is completely unavailable
     return openTelegramRoom({
       bot: bot,
       text: text,
-      hasImages: true,
+      hasImages: files.length > 0,
       onToast: onToast,
       fallbackEl: fallbackEl
     });
