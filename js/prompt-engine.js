@@ -3,6 +3,7 @@
 
   var TG_CAPTION_LIMIT = 1024;
   var COMPACT_TARGET_LIMIT = 980;
+  var MAX_PROMPT_CHARS = 3000;
 
   var PRODUCT_SIZES = [
     {
@@ -480,6 +481,170 @@
     return out;
   }
 
+  function hardCap(str, maxLen) {
+    if (!str || str.length <= maxLen) return str || "";
+    var cut = str.slice(0, maxLen);
+    var lastNl = cut.lastIndexOf("\n");
+    if (lastNl > maxLen * 0.75) return cut.slice(0, lastNl).trim();
+    var lastSp = cut.lastIndexOf(" ");
+    if (lastSp > maxLen * 0.75) return cut.slice(0, lastSp).trim();
+    return cut.trim();
+  }
+
+  function buildFullPrompt(opts, mode) {
+    var compactImages = mode && mode.compactImages;
+    var condense = mode && mode.condense;
+    var st = opts.st;
+    var sizeObj = opts.sizeObj;
+    var ang = opts.ang;
+    var duration = opts.duration;
+    var variants = opts.variants;
+    var creativeSeed = opts.creativeSeed;
+    var images = opts.images;
+    var name = opts.name;
+    var pronounce = opts.pronounce;
+    var category = opts.category;
+    var hook = opts.hook;
+    var benefit = opts.benefit;
+    var price = opts.price;
+    var cta = opts.cta;
+    var audience = opts.audience;
+    var lang = opts.lang;
+    var dialog = opts.dialog;
+    var overlay = opts.overlay;
+    var caption = opts.caption;
+    var cover = opts.cover;
+    var claim = opts.claim;
+    var words = opts.words;
+    var modelNums = opts.modelNums;
+    var latarNums = opts.latarNums;
+    var hasModelImg = modelNums.length > 0;
+    var hasLatarImg = latarNums.length > 0;
+
+    var L = [];
+    L.push("Buatkan video UGC vertikal 9:16 (" + duration + " detik). Gunakan semua gambar terlampir sesuai perannya.");
+    L.push("");
+    L.push("PRODUK");
+    L.push("- Nama: " + name);
+    if (pronounce) L.push("- Pelafalan: " + pronounce + " (WAJIB diucapkan sesuai cara baca ini di VO/dialog).");
+    L.push("- Kategori: " + category);
+    if (!condense) L.push("- Ukuran fisik: " + sizeObj.prompt);
+    if (hook) L.push("- Hook/masalah: " + hook);
+    L.push("- Manfaat utama: " + benefit);
+    if (price) L.push("- Harga/promo: " + price);
+    L.push("- CTA: " + cta);
+    L.push("- Target: " + audience);
+
+    if (images.length) {
+      L.push("");
+      L.push("REFERENSI GAMBAR (" + images.length + " foto)");
+      if (compactImages) {
+        var tags = images.map(function (im, idx) {
+          return "Gambar " + (idx + 1) + " [" + getRoleObj(im && im.role).label + "]";
+        });
+        L.push("- " + tags.join(", ") + ".");
+      } else {
+        images.forEach(function (im, idx) {
+          var r = getRoleObj(im && im.role);
+          L.push("- Gambar " + (idx + 1) + " [" + r.label + "]: " + r.desc);
+        });
+      }
+    }
+
+    L.push("");
+    L.push("ARAHAN KREATIF: " + st.name.toUpperCase());
+    L.push("- Hook 2 detik awal: " + ang.name + (condense ? "." : " — " + ang.open));
+    L.push("- Setting / latar: " + (hasLatarImg
+      ? "Ikuti ruangan, warna, dan pencahayaan Gambar " + latarNums.join(" & ") + " (referensi latar terlampir)."
+      : pick(st.scenes, creativeSeed, 0) + "."));
+    L.push("- Karakter / talent: " + (hasModelImg
+      ? "Ikuti wajah, penampilan, dan gaya Gambar " + modelNums.join(" & ") + " (referensi model terlampir)."
+      : pick(st.actors, creativeSeed, 1) + "."));
+    L.push("- Kamera & ritme: " + (condense ? clipText(pick(st.cameras, creativeSeed, 2), 70) : pick(st.cameras, creativeSeed, 2)) + ".");
+    L.push("- Aksi utama: " + (condense ? clipText(pick(st.actions, creativeSeed, 3), 70) : pick(st.actions, creativeSeed, 3)) + ".");
+    L.push("- Audio/SFX & cahaya: " + st.sfx + (condense ? "." : "; pencahayaan natural terang seperti rekaman HP asli."));
+
+    L.push("");
+    L.push("STRUKTUR VIDEO (" + duration + " detik)");
+    if (condense) {
+      var a = Math.max(2, Math.round(duration * 0.16));
+      var b = Math.round(duration * 0.36);
+      var c = Math.round(duration * 0.66);
+      var e = Math.round(duration * 0.86);
+      L.push("- 0–" + a + " dtk: Hook pembuka (" + ang.name + "); " + a + "–" + b + " dtk: Situasi harian; " + b + "–" + c + " dtk: Produk & label jelas; " + c + "–" + e + " dtk: Reaksi natural; " + e + "–" + duration + " dtk: Hero shot + CTA.");
+    } else {
+      st.beats(duration).forEach(function (t) {
+        L.push("- " + t);
+      });
+    }
+
+    L.push("");
+    if (dialog) {
+      L.push("DIALOG / VOICE-OVER");
+      if (condense) {
+        L.push("- " + lang + " santai alami (~" + words + " kata)" + (pronounce ? ", ucapkan merek \"" + pronounce + "\"" : "") + ". Alur: " + ang.name + " → " + name + " → manfaat → CTA. Musik pelan.");
+      } else {
+        L.push("- Bahasa: " + lang + ", gaya ngobrol spontan alami (bukan nada iklan kaku), ~" + words + " kata untuk " + duration + " detik.");
+        if (pronounce) L.push("- Pelafalan merek: setiap menyebut \"" + name + "\", WAJIB ucapkan \"" + pronounce + "\".");
+        L.push("- Alur: buka \"" + ang.name + "\"" + (hook ? " (" + hook + ")" : "") + " → kenalkan " + name + " → manfaat (" + benefit + ") → CTA: \"" + cta + "\".");
+        L.push("- Musik latar pelan di bawah suara, tidak menutupi dialog.");
+      }
+    } else {
+      L.push("AUDIO");
+      L.push("- Tanpa VO/dialog. Fokus suara natural adegan (" + st.sfx + ") + musik latar ringan.");
+    }
+
+    L.push("");
+    if (overlay) {
+      L.push("TEKS OVERLAY (MINIMAL)");
+      L.push(condense ? "- Maks 2–3 teks pendek, tak tutupi produk/wajah/UI." : "- Maks 2–3 teks pendek (hook awal, poin manfaat, CTA akhir). Font bersih, tak menutupi produk/wajah/UI.");
+    } else {
+      L.push("TEKS OVERLAY");
+      L.push("- Tanpa teks overlay. Biarkan visual dan audio berbicara.");
+    }
+
+    L.push("");
+    L.push("ATURAN WAJIB (ANTI AI-SLOP)");
+    L.push("- Kemasan, warna, bentuk & label produk wajib persis foto referensi (jangan ubah desain/teks).");
+    L.push("- SKALA & PROPORSI WAJIB REALISTIS: " + sizeObj.prompt + " JANGAN perbesar ukuran botol/kemasan di tangan atau meja; jaga skala konsisten & proporsional terhadap jari, wajah, dan benda sekitar.");
+    if (condense) {
+      L.push("- Fokus produk, latar rapi, anatomi natural, maks 1 transisi, tanpa efek/klaim palsu." + (claim ? " Izin BPOM/halal sebut 1x wajar." : " DILARANG klaim/logo BPOM/halal/izin.") + " Tambah \"Baca aturan pakai\" bila perlu.");
+    } else {
+      L.push("- Fokus utama produk; latar rapi, anatomi tangan/wajah natural, tanpa objek melayang.");
+      L.push("- Maks 1 transisi sederhana; tanpa kilau/partikel lebay atau zoom agresif berulang.");
+      L.push("- Dilarang mengarang harga, diskon, testimoni, atau klaim hasil berlebih; sampaikan manfaat secara wajar.");
+      if (claim) {
+        L.push("- Izin resmi: terverifikasi BPOM/halal; sebut singkat 1x secara wajar tanpa membuat nomor/logo palsu.");
+      } else {
+        L.push("- DILARANG tampilkan atau sebut klaim/logo BPOM, halal, atau izin edar apa pun.");
+      }
+      L.push("- Tambahkan teks kecil \"Baca aturan pakai\" di akhir bila kategori memerlukannya.");
+    }
+
+    if (variants > 1) {
+      L.push("");
+      L.push("VARIAN (" + variants + " VERSI)");
+      if (condense) {
+        L.push("- Buatkan " + variants + " versi berbeda: (1) Hook Emosional, (2) Demo & Bukti Visual, (3) Skeptis → Puas — produk & skala tetap konsisten.");
+      } else {
+        for (var i = 0; i < variants; i++) {
+          L.push("- " + VARIANT_ANGLES[i]);
+        }
+      }
+    }
+
+    if (caption || cover) {
+      L.push("");
+      L.push("SEKALIAN BUATKAN");
+      if (caption) L.push(condense ? "- Caption 2–4 baris santai + CTA + 5–8 hashtag relevan." : "- Caption posting 2–4 baris santai diakhiri CTA \"" + cta + "\" + 5–8 hashtag relevan.");
+      if (cover) L.push("- Saran cover video: frame terbaik + teks cover maks 4 kata tanpa clickbait berlebih.");
+    }
+
+    L.push("");
+    L.push("Hasil akhir: video vertikal 9:16 (" + duration + " detik" + (variants > 1 ? ", " + variants + " varian" : "") + "), siap posting TikTok/Reels/Shopee Video.");
+    return L.join("\n");
+  }
+
   function buildPrompt(state) {
     var cfg = state || {};
     var f = cfg.form || {};
@@ -551,116 +716,57 @@
       });
     }
 
-    var L = [];
-    L.push("Buatkan video UGC vertikal 9:16 berdurasi " + duration + " detik untuk produk berikut. Gunakan semua gambar yang saya lampirkan sesuai perannya masing-masing.");
-    L.push("");
-    L.push("PRODUK");
-    L.push("- Nama produk: " + name);
-    if (pronounce) L.push("- Pelafalan / cara baca produk: " + pronounce + " (WAJIB dilafalkan sesuai cara baca ini saat voice-over/dialog agar tidak salah ucap).");
-    L.push("- Kategori: " + category);
-    L.push("- Ukuran & proporsi fisik: " + sizeObj.prompt);
-    if (hook) L.push("- Masalah/hook utama: " + hook);
-    L.push("- Manfaat utama: " + benefit);
-    if (price) L.push("- Harga/promo: " + price);
-    L.push("- CTA penutup: " + cta);
-    L.push("- Target penonton: " + audience);
+    var fullOpts = {
+      st: st,
+      sizeObj: sizeObj,
+      ang: ang,
+      duration: duration,
+      variants: variants,
+      creativeSeed: creativeSeed,
+      images: images,
+      name: name,
+      pronounce: pronounce,
+      category: category,
+      hook: hook,
+      benefit: benefit,
+      price: price,
+      cta: cta,
+      audience: audience,
+      lang: lang,
+      dialog: dialog,
+      overlay: overlay,
+      caption: caption,
+      cover: cover,
+      claim: claim,
+      words: words,
+      modelNums: modelNums,
+      latarNums: latarNums
+    };
 
-    if (images.length) {
-      L.push("");
-      L.push("REFERENSI GAMBAR TERLAMPIR (" + images.length + " gambar)");
-      images.forEach(function (im, idx) {
-        var r = getRoleObj(im && im.role);
-        L.push("- Gambar " + (idx + 1) + " [" + r.label + "]: " + r.desc);
-      });
+    var out = buildFullPrompt(fullOpts, { compactImages: images.length > 4, condense: false });
+    if (out.length <= MAX_PROMPT_CHARS) return out;
+
+    // Pass 2: gracefully shorten long user-entered fields and condense boilerplate
+    var trimmedOpts = {};
+    for (var k in fullOpts) {
+      if (Object.prototype.hasOwnProperty.call(fullOpts, k)) trimmedOpts[k] = fullOpts[k];
     }
+    trimmedOpts.name = clipText(name, 50);
+    trimmedOpts.pronounce = clipText(pronounce, 35);
+    trimmedOpts.hook = clipText(hook, 65);
+    trimmedOpts.benefit = clipText(benefit, 85);
+    trimmedOpts.price = clipText(price, 35);
+    trimmedOpts.cta = clipText(cta, 45);
 
-    L.push("");
-    L.push("ARAHAN KREATIF & GAYA: " + st.name.toUpperCase());
-    L.push("- Teknik hook (2 detik pertama): " + ang.name + " — " + ang.open);
-    L.push("- Setting / latar: " + (hasLatarImg
-      ? "Ikuti ruangan, warna, dan nuansa pencahayaan dari Gambar " + latarNums.join(" & ") + " (gambar referensi latar yang terlampir)."
-      : pick(st.scenes, creativeSeed, 0) + "."));
-    L.push("- Karakter / talent: " + (hasModelImg
-      ? "Ikuti wajah, penampilan, dan gaya karakter dari Gambar " + modelNums.join(" & ") + " (gambar referensi model yang terlampir)."
-      : pick(st.actors, creativeSeed, 1) + "."));
-    L.push("- Kamera & ritme: " + pick(st.cameras, creativeSeed, 2) + ".");
-    L.push("- Aksi utama: " + pick(st.actions, creativeSeed, 3) + ".");
-    L.push("- Detail audio/SFX: " + st.sfx + ".");
-    L.push("- Pencahayaan natural dan terang, warna kulit serta kemasan produk terlihat realistis seperti rekaman HP asli — hindari kesan iklan studio kaku.");
+    out = buildFullPrompt(trimmedOpts, { compactImages: true, condense: true });
+    if (out.length <= MAX_PROMPT_CHARS) return out;
 
-    L.push("");
-    L.push("STRUKTUR VIDEO (" + duration + " detik)");
-    st.beats(duration).forEach(function (t) {
-      L.push("- " + t);
-    });
-
-    L.push("");
-    if (dialog) {
-      L.push("DIALOG / VOICE-OVER");
-      L.push("- Bahasa: " + lang + ", gaya ngobrol spontan seperti kreator asli (boleh pakai jeda napas dan intonasi alami, jangan terdengar seperti membaca naskah iklan).");
-      if (pronounce) L.push("- Pelafalan merek: setiap menyebut nama produk \"" + name + "\", WAJIB ucapkan \"" + pronounce + "\".");
-      L.push("- Panjang dialog sekitar " + words + " kata agar pas " + duration + " detik, kalimat pendek dan mudah dicerna.");
-      L.push("- Alur cerita: buka dengan teknik \"" + ang.name + "\"" + (hook ? " (" + hook + ")" : "") + " → kenalkan " + name + " → manfaat nyata (" + benefit + ") → akhiri CTA: \"" + cta + "\".");
-      L.push("- Musik latar pelan di bawah suara, tidak menutupi dialog.");
-    } else {
-      L.push("AUDIO");
-      L.push("- Tanpa dialog/voice-over. Fokus pada suara natural adegan (" + st.sfx + ") ditambah musik latar ringan yang sesuai ritme potongan.");
-    }
-
-    L.push("");
-    if (overlay) {
-      L.push("TEKS OVERLAY (MINIMAL)");
-      L.push("- Maksimal 2–3 teks pendek sepanjang video: 1 hook singkat di awal, 1 poin manfaat, 1 CTA di akhir.");
-      L.push("- Font bersih, kontras terbaca, posisi aman (tidak menutupi produk, wajah, atau tombol TikTok/Reels).");
-    } else {
-      L.push("TEKS OVERLAY");
-      L.push("- Tanpa teks overlay sama sekali. Biarkan visual dan audio yang berbicara.");
-    }
-
-    L.push("");
-    L.push("ATURAN WAJIB (ANTI AI-SLOP)");
-    L.push("- Pertahankan bentuk, warna, kemasan, dan tulisan label produk persis seperti gambar referensi produk. Jangan mengubah desain atau menambah teks acak pada kemasan.");
-    L.push("- SKALA & PROPORSI WAJIB REALISTIS: " + sizeObj.prompt + " JANGAN memperbesar ukuran botol/kemasan melebihi skala aslinya di tangan atau di meja; jaga ukuran produk tetap konsisten di setiap adegan dan proporsional terhadap jari, telapak tangan, wajah, serta benda sekitar.");
-    L.push("- Satu fokus utama: produk. Latar rapi dan tidak ramai properti tak perlu.");
-    L.push("- Gerakan tangan, jari, dan ekspresi wajah natural; anatomi benar, tidak ada objek melayang.");
-    L.push("- Maksimal satu transisi sederhana. Tanpa kilau berlebihan, tanpa partikel, tanpa zoom agresif berulang.");
-    L.push("- Jangan mengarang harga, diskon, testimoni palsu, jumlah terjual, atau klaim hasil di luar info di atas.");
-    if (claim) {
-      L.push("- Klaim izin: produk ini terverifikasi BPOM/halal/izin resmi. Boleh menyebutkannya secara singkat dan wajar satu kali saja, tanpa membuat nomor izin atau logo palsu.");
-    } else {
-      L.push("- Jangan menampilkan atau menyebutkan klaim BPOM, halal, izin edar, atau logo sertifikasi apa pun.");
-    }
-    L.push("- Manfaat disampaikan sebagai pengalaman pribadi yang wajar, bukan janji kesembuhan/hasil pasti.");
-    L.push("- Tambahkan teks kecil \"Baca aturan pakai\" di akhir video bila kategori produk memerlukannya.");
-
-    if (variants > 1) {
-      L.push("");
-      L.push("VARIAN (" + variants + " VERSI BERBEDA)");
-      L.push("Buatkan " + variants + " varian video berdurasi " + duration + " detik dari produk yang sama, masing-masing dengan sudut kreatif berbeda:");
-      for (var i = 0; i < variants; i++) {
-        L.push("- " + VARIANT_ANGLES[i]);
-      }
-      L.push("Produk dan identitas visual tetap konsisten, tetapi hook pembuka, urutan shot, dan gaya kalimatnya berbeda.");
-    }
-
-    if (caption || cover) {
-      L.push("");
-      L.push("SEKALIAN BUATKAN");
-      if (caption) {
-        L.push("- Caption posting 2–4 baris yang santai dan menjual, diakhiri CTA \"" + cta + "\", plus 5–8 hashtag relevan.");
-      }
-      if (cover) {
-        L.push("- Saran cover video: frame paling menarik untuk cover + teks cover maksimal 4 kata yang memancing klik tanpa clickbait berlebihan.");
-      }
-    }
-
-    L.push("");
-    L.push("Hasil akhir: video vertikal 9:16 berdurasi " + duration + " detik" + (variants > 1 ? " (" + variants + " varian)" : "") + ", siap posting di TikTok/Reels/Shopee Video.");
-    return L.join("\n");
+    return hardCap(out, MAX_PROMPT_CHARS);
   }
 
   global.MoneroPromptEngine = {
     TG_CAPTION_LIMIT: TG_CAPTION_LIMIT,
+    MAX_PROMPT_CHARS: MAX_PROMPT_CHARS,
     PRODUCT_SIZES: PRODUCT_SIZES,
     IMG_ROLES: IMG_ROLES,
     HOOK_ANGLES: HOOK_ANGLES,

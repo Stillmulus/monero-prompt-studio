@@ -1,12 +1,13 @@
 "use strict";
 
-var CACHE_NAME = "monero-prompt-generator-v7";
+var CACHE_NAME = "monero-prompt-generator-v8";
 var CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./js/prompt-engine.js",
   "./js/telegram-share.js",
+  "./js/image-compress.js",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
