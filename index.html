@@ -187,9 +187,9 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
 .tgl input:checked+.sw{background:var(--teal)}
 .tgl input:checked+.sw::after{left:23px}
 .tgl input:focus-visible+.sw{outline:2px solid var(--teal);outline-offset:2px}
-.warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;
-  font-size:12.5px;line-height:1.5;margin-top:10px;display:none}
-.warn.show{display:block}
+.overlay-mode-wrap{padding:10px 12px 12px;margin:0 0 6px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)}
+.overlay-mode-wrap[hidden]{display:none}
+.overlay-mode-note{font-size:12px;color:var(--muted);line-height:1.4;margin:7px 2px 0;font-weight:500}
 
 /* ---------- panel kirim (Telegram di atas) ---------- */
 .panel{position:sticky;top:16px}
@@ -445,7 +445,7 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
           <summary>
             <span class="more-title">
               <b>+ Pengaturan lanjutan (opsional)</b>
-              <span>Sudut hook, jumlah varian, VO, caption, izin BPOM</span>
+              <span>Sudut hook, varian, VO, overlay, tanpa overklaim</span>
             </span>
             <svg class="more-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </summary>
@@ -472,16 +472,22 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
             <div class="toggles">
               <label class="tgl"><span class="txt"><b>Dialog / voice-over</b><span>Karakter berbicara santai ke kamera, bukan cuma musik.</span></span>
                 <input type="checkbox" id="tDialog" checked><span class="sw"></span></label>
-              <label class="tgl"><span class="txt"><b>Teks overlay minimal</b><span>Maksimal 2–3 teks pendek di layar, tidak menutupi produk.</span></span>
+              <label class="tgl"><span class="txt"><b>Teks overlay di layar</b><span>Tampilkan teks pendek di bagian bawah video, tidak menutupi produk.</span></span>
                 <input type="checkbox" id="tOverlay" checked><span class="sw"></span></label>
+              <div class="overlay-mode-wrap" id="overlayModeWrap">
+                <div class="seg" role="radiogroup" aria-label="Mode teks overlay">
+                  <label><input type="radio" name="overlayMode" value="minimal" checked><span>Minimal</span></label>
+                  <label><input type="radio" name="overlayMode" value="narasi"><span>Sesuai narasi</span></label>
+                </div>
+                <p class="overlay-mode-note">Posisi teks selalu di bagian bawah video (bukan di atas).</p>
+              </div>
               <label class="tgl"><span class="txt"><b>Caption + hashtag</b><span>Sekalian buatkan caption posting dan hashtag relevan.</span></span>
                 <input type="checkbox" id="tCaption" checked><span class="sw"></span></label>
               <label class="tgl"><span class="txt"><b>Cover video</b><span>Minta saran frame cover + teks cover yang menarik klik.</span></span>
                 <input type="checkbox" id="tCover"><span class="sw"></span></label>
-              <label class="tgl"><span class="txt"><b>Klaim BPOM / halal / izin terverifikasi</b><span>Hanya nyalakan bila produk memang punya izin resmi yang bisa dibuktikan.</span></span>
-                <input type="checkbox" id="tClaim"><span class="sw"></span></label>
+              <label class="tgl"><span class="txt"><b>Tanpa overklaim</b><span>Larang kata: obat, mengobati, ampuh, cepat, instan, mengatasi (aman dari pelanggaran).</span></span>
+                <input type="checkbox" id="tNoOverclaim" checked><span class="sw"></span></label>
             </div>
-            <div class="warn" id="claimWarn"><strong>Perhatian:</strong> dengan opsi ini aktif, prompt akan meminta bot menampilkan klaim BPOM/halal/izin. Pastikan nomor izinnya benar dan masih berlaku — jangan menampilkan klaim yang belum terverifikasi.</div>
           </div>
         </details>
       </section>
@@ -586,7 +592,7 @@ var bgImgs=[];           // {file, url}
 var edited=false;
 var styleId=STYLES[0]?STYLES[0].id:"kos";
 var duration=DURATIONS.indexOf(20)>-1?20:DURATIONS[0];
-var variants=1, creativeSeed=0;
+var variants=1, creativeSeed=0, overlayMode="minimal";
 var savedBots=[];        // ["@bot1", "@bot2"]
 
 function getAllImages(){
@@ -640,8 +646,8 @@ function form(){
     benefit:val("fBenefit"), price:val("fPrice"), cta:val("fCta"),
     audience:$("fAudience").value, lang:$("fLang").value,
     angle:$("fAngle").value,
-    dialog:$("tDialog").checked, overlay:$("tOverlay").checked,
-    caption:$("tCaption").checked, cover:$("tCover").checked, claim:$("tClaim").checked
+    dialog:$("tDialog").checked, overlay:$("tOverlay").checked, overlayMode:overlayMode,
+    caption:$("tCaption").checked, cover:$("tCover").checked, noOverclaim:$("tNoOverclaim").checked
   };
 }
 function getPromptState(){
@@ -766,7 +772,7 @@ function save(){
       localStorage.setItem(LS_KEY,JSON.stringify({
         name:f.name,pronounce:f.pronounce,size:f.size,category:f.category,hook:f.hook,benefit:f.benefit,price:f.price,
         cta:f.cta,audience:f.audience,lang:f.lang,angle:f.angle,
-        dialog:f.dialog,overlay:f.overlay,caption:f.caption,cover:f.cover,claim:f.claim,
+        dialog:f.dialog,overlay:f.overlay,overlayMode:f.overlayMode,caption:f.caption,cover:f.cover,noOverclaim:f.noOverclaim,
         style:styleId,duration:duration,variants:variants,seed:creativeSeed
       }));
     }catch(e){}
@@ -789,7 +795,10 @@ function restore(){
     if(s.angle) $("fAngle").value=s.angle;
     $("tDialog").checked=s.dialog!==false; $("tOverlay").checked=s.overlay!==false;
     $("tCaption").checked=s.caption!==false; $("tCover").checked=!!s.cover;
-    $("tClaim").checked=!!s.claim;
+    $("tNoOverclaim").checked=s.noOverclaim!==false;
+    overlayMode=(s.overlayMode==="narasi")?"narasi":"minimal";
+    var omEl=document.querySelector('input[name="overlayMode"][value="'+overlayMode+'"]');
+    if(omEl) omEl.checked=true;
     if(typeof s.seed==="number") creativeSeed=s.seed;
     if(s.style&&STYLES.some(function(x){return x.id===s.style})){
       styleId=s.style;
@@ -814,10 +823,12 @@ function onChange(){
   var styleChecked=document.querySelector('input[name="style"]:checked');
   var durChecked=document.querySelector('input[name="dur"]:checked');
   var varChecked=document.querySelector('input[name="var"]:checked');
+  var omChecked=document.querySelector('input[name="overlayMode"]:checked');
   if(styleChecked) styleId=styleChecked.value;
   if(durChecked) duration=parseInt(durChecked.value,10);
   if(varChecked) variants=parseInt(varChecked.value,10);
-  $("claimWarn").classList.toggle("show",$("tClaim").checked);
+  if(omChecked) overlayMode=omChecked.value;
+  $("overlayModeWrap").hidden=!$("tOverlay").checked;
   clearErr();
   refresh(false); save();
 }
@@ -1047,7 +1058,11 @@ $("btnReset").addEventListener("click",function(){
   $("fCategory").selectedIndex=0; $("fAudience").selectedIndex=0; $("fLang").selectedIndex=0;
   $("fAngle").selectedIndex=0;
   $("tDialog").checked=true; $("tOverlay").checked=true; $("tCaption").checked=true;
-  $("tCover").checked=false; $("tClaim").checked=false;
+  $("tCover").checked=false; $("tNoOverclaim").checked=true;
+  overlayMode="minimal";
+  var omEl=document.querySelector('input[name="overlayMode"][value="minimal"]');
+  if(omEl) omEl.checked=true;
+  $("overlayModeWrap").hidden=false;
   styleId=STYLES[0]?STYLES[0].id:"kos";
   duration=DURATIONS.indexOf(20)>-1?20:DURATIONS[0];
   variants=1; creativeSeed=0;
@@ -1109,7 +1124,7 @@ if("serviceWorker" in navigator && (location.protocol==="https:"||location.proto
 /* ---------- mulai ---------- */
 restore();
 initBots();
-$("claimWarn").classList.toggle("show",$("tClaim").checked);
+$("overlayModeWrap").hidden=!$("tOverlay").checked;
 refresh(true);
 </script>
 </body>

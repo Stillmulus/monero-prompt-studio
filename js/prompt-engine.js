@@ -457,12 +457,14 @@
       ? "VO " + lang + " (~" + words + " kata santai)"
       : "Tanpa VO (SFX natural + musik pelan)";
     var overlayCue = opts.overlay
-      ? "Teks maks 2-3 pendek (tak tutupi produk)"
+      ? (opts.overlayMode === "narasi"
+        ? "Teks subtitle narasi 2-5 kata di bagian bawah (bukan atas)"
+        : "Teks maks 2-3 pendek di bagian bawah (bukan atas)")
       : "Tanpa teks overlay";
-    var claimCue = opts.claim
-      ? "Izin BPOM/halal resmi (sebut 1x wajar)"
-      : "TANPA klaim/logo BPOM/halal/izin";
-    lines.push("Opsi: " + dialogCue + ". " + overlayCue + ". " + claimCue + ".");
+    var overclaimCue = opts.noOverclaim
+      ? "TANPA overklaim (dilarang: obat, mengobati, ampuh, cepat, instan, mengatasi)"
+      : "Manfaat wajar tanpa janji pasti";
+    lines.push("Opsi: " + dialogCue + ". " + overlayCue + ". " + overclaimCue + ".");
 
     var extras = [];
     if (variants > 1) extras.push(variants + " varian beda hook/shot");
@@ -512,9 +514,10 @@
     var lang = opts.lang;
     var dialog = opts.dialog;
     var overlay = opts.overlay;
+    var overlayMode = opts.overlayMode === "narasi" ? "narasi" : "minimal";
     var caption = opts.caption;
     var cover = opts.cover;
-    var claim = opts.claim;
+    var noOverclaim = opts.noOverclaim;
     var words = opts.words;
     var modelNums = opts.modelNums;
     var latarNums = opts.latarNums;
@@ -522,18 +525,16 @@
     var hasLatarImg = latarNums.length > 0;
 
     var L = [];
-    L.push("Buatkan video UGC vertikal 9:16 (" + duration + " detik). Gunakan semua gambar terlampir sesuai perannya.");
+    L.push("Buatkan video UGC 9:16 (" + duration + " detik). Gunakan semua gambar terlampir sesuai perannya.");
     L.push("");
     L.push("PRODUK");
-    L.push("- Nama: " + name);
-    if (pronounce) L.push("- Pelafalan: " + pronounce + " (WAJIB diucapkan sesuai cara baca ini di VO/dialog).");
-    L.push("- Kategori: " + category);
+    L.push("- Nama: " + name + (pronounce ? " (Pelafalan WAJIB: \"" + pronounce + "\")" : ""));
+    L.push("- Kategori: " + category + " | Target: " + audience);
     if (!condense) L.push("- Ukuran fisik: " + sizeObj.prompt);
     if (hook) L.push("- Hook/masalah: " + hook);
     L.push("- Manfaat utama: " + benefit);
     if (price) L.push("- Harga/promo: " + price);
     L.push("- CTA: " + cta);
-    L.push("- Target: " + audience);
 
     if (images.length) {
       L.push("");
@@ -554,15 +555,15 @@
     L.push("");
     L.push("ARAHAN KREATIF: " + st.name.toUpperCase());
     L.push("- Hook 2 detik awal: " + ang.name + (condense ? "." : " — " + ang.open));
-    L.push("- Setting / latar: " + (hasLatarImg
-      ? "Ikuti ruangan, warna, dan pencahayaan Gambar " + latarNums.join(" & ") + " (referensi latar terlampir)."
+    L.push("- Latar: " + (hasLatarImg
+      ? "Ikuti ruangan, warna & cahaya Gambar " + latarNums.join(" & ") + "."
       : pick(st.scenes, creativeSeed, 0) + "."));
-    L.push("- Karakter / talent: " + (hasModelImg
-      ? "Ikuti wajah, penampilan, dan gaya Gambar " + modelNums.join(" & ") + " (referensi model terlampir)."
+    L.push("- Talent: " + (hasModelImg
+      ? "Ikuti wajah & gaya Gambar " + modelNums.join(" & ") + "."
       : pick(st.actors, creativeSeed, 1) + "."));
-    L.push("- Kamera & ritme: " + (condense ? clipText(pick(st.cameras, creativeSeed, 2), 70) : pick(st.cameras, creativeSeed, 2)) + ".");
-    L.push("- Aksi utama: " + (condense ? clipText(pick(st.actions, creativeSeed, 3), 70) : pick(st.actions, creativeSeed, 3)) + ".");
-    L.push("- Audio/SFX & cahaya: " + st.sfx + (condense ? "." : "; pencahayaan natural terang seperti rekaman HP asli."));
+    L.push("- Kamera: " + (condense ? clipText(pick(st.cameras, creativeSeed, 2), 65) : pick(st.cameras, creativeSeed, 2)) + ".");
+    L.push("- Aksi: " + (condense ? clipText(pick(st.actions, creativeSeed, 3), 65) : pick(st.actions, creativeSeed, 3)) + ".");
+    L.push("- Audio & cahaya: " + st.sfx + (condense ? "." : "; cahaya natural HP asli."));
 
     L.push("");
     L.push("STRUKTUR VIDEO (" + duration + " detik)");
@@ -584,10 +585,8 @@
       if (condense) {
         L.push("- " + lang + " santai alami (~" + words + " kata)" + (pronounce ? ", ucapkan merek \"" + pronounce + "\"" : "") + ". Alur: " + ang.name + " → " + name + " → manfaat → CTA. Musik pelan.");
       } else {
-        L.push("- Bahasa: " + lang + ", gaya ngobrol spontan alami (bukan nada iklan kaku), ~" + words + " kata untuk " + duration + " detik.");
-        if (pronounce) L.push("- Pelafalan merek: setiap menyebut \"" + name + "\", WAJIB ucapkan \"" + pronounce + "\".");
-        L.push("- Alur: buka \"" + ang.name + "\"" + (hook ? " (" + hook + ")" : "") + " → kenalkan " + name + " → manfaat (" + benefit + ") → CTA: \"" + cta + "\".");
-        L.push("- Musik latar pelan di bawah suara, tidak menutupi dialog.");
+        L.push("- Bahasa: " + lang + ", gaya ngobrol spontan alami (bukan iklan kaku), ~" + words + " kata untuk " + duration + " detik." + (pronounce ? " Merek WAJIB dibaca \"" + pronounce + "\"." : ""));
+        L.push("- Alur: buka \"" + ang.name + "\"" + (hook ? " (" + hook + ")" : "") + " → " + name + " → manfaat (" + benefit + ") → CTA \"" + cta + "\". Musik pelan di bawah suara.");
       }
     } else {
       L.push("AUDIO");
@@ -596,8 +595,14 @@
 
     L.push("");
     if (overlay) {
-      L.push("TEKS OVERLAY (MINIMAL)");
-      L.push(condense ? "- Maks 2–3 teks pendek, tak tutupi produk/wajah/UI." : "- Maks 2–3 teks pendek (hook awal, poin manfaat, CTA akhir). Font bersih, tak menutupi produk/wajah/UI.");
+      if (overlayMode === "narasi") {
+        L.push("TEKS OVERLAY (SESUAI NARASI)");
+        L.push("- Tampilkan teks overlay/subtitle pendek mengikuti narasi/dialog per frase (2–5 kata per tampil) agar mudah diikuti tanpa suara.");
+      } else {
+        L.push("TEKS OVERLAY (MINIMAL)");
+        L.push("- Maksimal 2–3 teks pendek: 1 hook awal, 1 poin manfaat, 1 CTA akhir.");
+      }
+      L.push("- Posisi teks overlay WAJIB di bagian bawah video (zona aman bawah, JANGAN ditaruh di bagian atas layar), bersih, tak menutupi produk/wajah.");
     } else {
       L.push("TEKS OVERLAY");
       L.push("- Tanpa teks overlay. Biarkan visual dan audio berbicara.");
@@ -605,20 +610,18 @@
 
     L.push("");
     L.push("ATURAN WAJIB (ANTI AI-SLOP)");
-    L.push("- Kemasan, warna, bentuk & label produk wajib persis foto referensi (jangan ubah desain/teks).");
-    L.push("- SKALA & PROPORSI WAJIB REALISTIS: " + sizeObj.prompt + " JANGAN perbesar ukuran botol/kemasan di tangan atau meja; jaga skala konsisten & proporsional terhadap jari, wajah, dan benda sekitar.");
+    L.push("- Kemasan, warna, bentuk & label wajib persis foto referensi.");
+    L.push("- SKALA WAJIB REALISTIS: " + sizeObj.prompt + " JANGAN perbesar produk di tangan/meja; jaga skala konsisten terhadap jari, wajah & benda sekitar.");
     if (condense) {
-      L.push("- Fokus produk, latar rapi, anatomi natural, maks 1 transisi, tanpa efek/klaim palsu." + (claim ? " Izin BPOM/halal sebut 1x wajar." : " DILARANG klaim/logo BPOM/halal/izin.") + " Tambah \"Baca aturan pakai\" bila perlu.");
-    } else {
-      L.push("- Fokus utama produk; latar rapi, anatomi tangan/wajah natural, tanpa objek melayang.");
-      L.push("- Maks 1 transisi sederhana; tanpa kilau/partikel lebay atau zoom agresif berulang.");
-      L.push("- Dilarang mengarang harga, diskon, testimoni, atau klaim hasil berlebih; sampaikan manfaat secara wajar.");
-      if (claim) {
-        L.push("- Izin resmi: terverifikasi BPOM/halal; sebut singkat 1x secara wajar tanpa membuat nomor/logo palsu.");
-      } else {
-        L.push("- DILARANG tampilkan atau sebut klaim/logo BPOM, halal, atau izin edar apa pun.");
+      L.push("- Fokus produk, latar rapi, anatomi natural, maks 1 transisi, tanpa efek/klaim palsu.");
+      if (noOverclaim) {
+        L.push("- TANPA OVERKLAIM (WAJIB): dilarang kata \"obat\", \"mengobati\", \"ampuh\", \"cepat\", \"instan\", \"mengatasi\" atau janji pasti di VO/overlay.");
       }
-      L.push("- Tambahkan teks kecil \"Baca aturan pakai\" di akhir bila kategori memerlukannya.");
+    } else {
+      L.push("- Fokus produk, latar rapi, anatomi natural, maks 1 transisi, tanpa kilau/zoom agresif atau klaim palsu.");
+      if (noOverclaim) {
+        L.push("- TANPA OVERKLAIM (WAJIB): dilarang keras menggunakan kata \"obat\", \"mengobati\", \"ampuh\", \"cepat\", \"instan\", \"mengatasi\", atau janji kesembuhan/hasil pasti di VO maupun overlay. Sampaikan manfaat secara wajar.");
+      }
     }
 
     if (variants > 1) {
@@ -672,9 +675,10 @@
     var lang = f.lang || "Bahasa Indonesia santai";
     var dialog = f.dialog !== false;
     var overlay = f.overlay !== false;
+    var overlayMode = f.overlayMode === "narasi" ? "narasi" : "minimal";
     var caption = f.caption !== false;
     var cover = !!f.cover;
-    var claim = !!f.claim;
+    var noOverclaim = f.noOverclaim !== false;
 
     var words = Math.round(duration * 2.1);
 
@@ -707,9 +711,10 @@
         lang: lang,
         dialog: dialog,
         overlay: overlay,
+        overlayMode: overlayMode,
         caption: caption,
         cover: cover,
-        claim: claim,
+        noOverclaim: noOverclaim,
         words: words,
         hasModelImg: hasModelImg,
         hasLatarImg: hasLatarImg
@@ -735,9 +740,10 @@
       lang: lang,
       dialog: dialog,
       overlay: overlay,
+      overlayMode: overlayMode,
       caption: caption,
       cover: cover,
-      claim: claim,
+      noOverclaim: noOverclaim,
       words: words,
       modelNums: modelNums,
       latarNums: latarNums
@@ -751,12 +757,12 @@
     for (var k in fullOpts) {
       if (Object.prototype.hasOwnProperty.call(fullOpts, k)) trimmedOpts[k] = fullOpts[k];
     }
-    trimmedOpts.name = clipText(name, 50);
-    trimmedOpts.pronounce = clipText(pronounce, 35);
-    trimmedOpts.hook = clipText(hook, 65);
-    trimmedOpts.benefit = clipText(benefit, 85);
-    trimmedOpts.price = clipText(price, 35);
-    trimmedOpts.cta = clipText(cta, 45);
+    trimmedOpts.name = clipText(name, 45);
+    trimmedOpts.pronounce = clipText(pronounce, 30);
+    trimmedOpts.hook = clipText(hook, 45);
+    trimmedOpts.benefit = clipText(benefit, 55);
+    trimmedOpts.price = clipText(price, 30);
+    trimmedOpts.cta = clipText(cta, 40);
 
     out = buildFullPrompt(trimmedOpts, { compactImages: true, condense: true });
     if (out.length <= MAX_PROMPT_CHARS) return out;
