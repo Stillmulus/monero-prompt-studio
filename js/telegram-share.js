@@ -252,7 +252,7 @@
       var sharePromise = navigator.share({
         files: files,
         text: text,
-        title: "Monero Prompt Studio"
+        title: "Monero Prompt Generator"
       });
       fireClipboardBackup(text);
 
@@ -266,7 +266,7 @@
           return navigator
             .share({
               files: files,
-              title: "Monero Prompt Studio"
+              title: "Monero Prompt Generator"
             })
             .then(
               function () {
@@ -300,7 +300,7 @@
       // (e.g. Samsung Internet), still force the native App Chooser FIRST.
       var textSharePromise = navigator.share({
         text: text,
-        title: "Monero Prompt Studio"
+        title: "Monero Prompt Generator"
       });
       fireClipboardBackup(text);
 
@@ -358,7 +358,7 @@
         .share({
           files: files,
           text: text,
-          title: "Monero Prompt Studio"
+          title: "Monero Prompt Generator"
         })
         .then(
           function () {
@@ -370,7 +370,7 @@
               return navigator
                 .share({
                   files: files,
-                  title: "Gambar referensi Monero Studio"
+                  title: "Gambar referensi Monero Prompt Generator"
                 })
                 .then(
                   function () {
@@ -393,7 +393,7 @@
       return navigator
         .share({
           text: text,
-          title: "Monero Prompt Studio"
+          title: "Monero Prompt Generator"
         })
         .catch(function (err) {
           if (isAbortError(err)) return;

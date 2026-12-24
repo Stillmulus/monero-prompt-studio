@@ -1,4 +1,4 @@
-# Monero Prompt Studio — Panduan Pakai & Publish Gratis (Tanpa Vercel)
+# Monero Prompt Generator — Panduan Pakai & Publish Gratis (Tanpa Vercel)
 
 Folder ini adalah **PWA (Progressive Web App)** 100% statis — tidak butuh server, tidak butuh database, dan tidak butuh API key.
 
@@ -24,7 +24,7 @@ Folder ini adalah **PWA (Progressive Web App)** 100% statis — tidak butuh serv
 ## Cara Pakai untuk Teman Kantor (HP Android & iPhone)
 
 1. Buka link yang dibagikan.
-2. *(Opsional)* Tekan tombol **Pasang Aplikasi** agar ikon **Monero Studio** muncul di layar utama HP (setelah dipasang, bisa dibuka cepat & tetap jalan offline).
+2. *(Opsional)* Tekan tombol **Pasang Aplikasi** agar ikon **Monero Prompt** muncul di layar utama HP (setelah dipasang, bisa dibuka cepat & tetap jalan offline).
 3. **Pilih gambar referensi** — kamu bisa memasukkan beberapa gambar sekaligus:
    - **Produk utama** (wajib ada jika ingin produk konsisten)
    - **Produk sudut lain** (samping, belakang, isi kemasan)

@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#084f43">
-<meta name="description" content="Monero Prompt Studio — Susun prompt video UGC 9:16 yang kreatif dan kirim gambar + prompt langsung ke bot Telegram pilihanmu.">
+<meta name="description" content="Monero Prompt Generator — Susun prompt video UGC 9:16 yang kreatif dan kirim gambar + prompt langsung ke bot Telegram pilihanmu.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Monero Studio">
+<meta name="apple-mobile-web-app-title" content="Monero Prompt">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>Monero Prompt Studio</title>
+<title>Monero Prompt Generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -269,7 +269,7 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
 
   <div class="install-bar" id="installBanner" role="region" aria-label="Pasang aplikasi">
     <div class="itxt">
-      <b>Pasang Monero Prompt Studio di layar HP</b>
+      <b>Pasang Monero Prompt Generator di layar HP</b>
       <span id="installDesc">Bisa dibuka langsung seperti aplikasi dan tetap jalan saat offline.</span>
     </div>
     <div class="iact">
@@ -282,7 +282,7 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
     <div class="flow-top">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">M</div>
-        <h1>Monero Prompt Studio</h1>
+        <h1>Monero Prompt Generator</h1>
       </div>
       <div class="flow-actions">
         <button type="button" class="flow-install" id="btnFlowInstall">Pasang di HP</button>
@@ -545,7 +545,7 @@ details.more-box .more-body{padding:14px;border-top:1px solid var(--line);backgr
 
 <div class="bar">
   <div class="in">
-    <div class="sum"><b id="barTitle">Monero Prompt Studio</b><span id="barSub">Isi form, lalu kirim ke Telegram</span></div>
+    <div class="sum"><b id="barTitle">Monero Prompt Generator</b><span id="barSub">Isi form, lalu kirim ke Telegram</span></div>
     <button type="button" id="btnShareBar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.2c.3-1.2-.8-2.1-1.9-1.6L2.7 9.6c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.3 2.4.6l2.5-2.3 4.5 3.3c1 .7 2.4.2 2.6-1L21.9 4.2zM8.8 13.1l9.1-5.8-7.1 7.2-.3 2.9-1.7-4.3z"/></svg>
       Kirim ke Telegram
@@ -674,7 +674,7 @@ function updateMeta(){
   $("btnTgOpen").textContent=bot?"Buka room "+bot+" langsung (salin prompt)":"Buka Telegram langsung (salin prompt)";
 
   var totalImgs=productImgs.length+modelImgs.length+bgImgs.length;
-  $("barTitle").textContent=f.name||"Monero Prompt Studio";
+  $("barTitle").textContent=f.name||"Monero Prompt Generator";
   var st=STYLES.filter(function(s){return s.id===styleId})[0];
   $("barSub").textContent=(st?st.name:"")+" · "+duration+" dtk"+
     (totalImgs?" · "+totalImgs+" gambar":" · belum ada gambar")+

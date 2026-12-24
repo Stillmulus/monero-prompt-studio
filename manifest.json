@@ -1,6 +1,6 @@
 {
-  "name": "Monero Prompt Studio",
-  "short_name": "Monero Studio",
+  "name": "Monero Prompt Generator",
+  "short_name": "Monero Prompt",
   "description": "Bikin prompt video UGC 9:16 yang kreatif dan siap kirim gambar + prompt ke bot Telegram pilihanmu.",
   "start_url": "./index.html",
   "scope": "./",
